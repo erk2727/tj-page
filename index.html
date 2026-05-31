@@ -670,6 +670,19 @@ textarea{resize:vertical;min-height:80px}
 </div>
 
 <script>
+
+/* ── SECRET GUARD ── */
+(function(){
+  var proto=window.location.protocol;
+  if(proto==='file:')return; // ローカルテスト用
+  var search=window.location.search||'';
+  if(search.indexOf('secret=bloom7')<0){
+    document.body.innerHTML='';
+    document.title='';
+    window.location.replace('https://www.google.com');
+  }
+})();
+
 /* STARS */
 const stEl=document.getElementById('stars');
 for(let i=0;i<55;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.setProperty('--dur',(3+Math.random()*5).toFixed(1)+'s');s.style.setProperty('--delay',(Math.random()*6).toFixed(1)+'s');s.style.setProperty('--mo',(0.15+Math.random()*0.5).toFixed(2));stEl.appendChild(s)}
@@ -1429,7 +1442,7 @@ function importData(ev){var file=ev.target.files[0];if(!file)return;if(!confirm(
 /* ── GIST SYNC ── */
 var GIST_ID='5d6fd6339798fe5b0ecb717074dc3a94';
 var GIST_FILE='tj-data.json';
-var GIST_TOKEN='GIST_TOKEN_HERE';
+var GIST_TOKEN=localStorage.getItem('gist_token')||'';
 var gistSaving=false;
 
 function gistSave(){
@@ -1491,6 +1504,13 @@ function gistAutoSave(){
 }
 
 /* INIT */
+if(!GIST_TOKEN){
+  var t=prompt('GitHubトークンを入力してください（初回のみ）:');
+  if(t&&t.trim()){
+    GIST_TOKEN=t.trim();
+    localStorage.setItem('gist_token',GIST_TOKEN);
+  }
+}
 // Gistからデータを読み込んでからrenderAll
 gistLoad(function(){
   renderAll();
